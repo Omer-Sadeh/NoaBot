@@ -89,15 +89,18 @@ MEASURE_DEFINITIONS = {
         "OpenAI embeddings and language-specific domain anchors",
     ),
     "sequence_fidelity": MeasureDefinition(
-        "Exploratory sequence fidelity",
-        "Estimates whether semantically similar trainee moves occurred in the authored order.",
-        "Greedily aligns each observed trainee turn to an equal-or-later reference move and averages "
-        "the matched cosine similarities.",
-        "Higher values indicate stronger ordered semantic resemblance to the reference pathway.",
-        "Greedy alignment is exploratory, can skip moves, and does not establish process quality.",
+        "Exploratory forward-constrained similarity",
+        "Estimates each speaker's semantic resemblance to their authored script moves under a "
+        "forward-only matching constraint.",
+        "Separately for trainee and Noa turns, greedily align each observed turn to the most similar "
+        "equal-or-later reference move and average the matched cosine similarities.",
+        "Higher values indicate stronger semantic resemblance under this matching rule.",
+        "The measure can skip moves, never rejects a low-similarity match, and can become dependent "
+        "on conversation length after the pointer reaches a late reference. It does not establish "
+        "order preservation, correctness, or process quality.",
         "mean cosine similarity",
         "Missing when semantic embeddings cannot produce ordered matches.",
-        "OpenAI embeddings and authored closed-script order",
+        "OpenAI embeddings and role-matched authored closed-script moves",
     ),
     "question_rate": MeasureDefinition(
         "Question rate",

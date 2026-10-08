@@ -1,4 +1,4 @@
-from analysis_screen import analysis_filters, distribution_rows
+from analysis_screen import analysis_filters, distribution_rows, role_reference_points
 from conversation_data import filter_attempts
 
 
@@ -14,6 +14,35 @@ def test_distribution_rows_keeps_metric_values_for_histogram_binning():
     assert rows == [
         {"series": "Duration", "value": 4},
         {"series": "Duration", "value": 8},
+    ]
+
+
+def test_role_reference_points_separates_trainee_and_noa_metrics():
+    attempt = {"session_id": "session", "doc_id": "attempt"}
+    semantics = {
+        "session/attempt": {
+            "reference_trajectory": {
+                "user": {
+                    "reference_move_coverage": [0.2, None, 0.6],
+                    "exploratory_monotonic_alignment": {"mean_similarity": 0.3},
+                },
+                "noa": {
+                    "reference_move_coverage": [0.7, 0.9],
+                    "exploratory_monotonic_alignment": {"mean_similarity": 0.8},
+                },
+            }
+        }
+    }
+
+    coverage, sequence = role_reference_points([attempt], semantics)
+
+    assert coverage == [
+        (attempt, "Trainee → correct-script answers", 0.4),
+        (attempt, "Noa → scripted Noa turns", 0.8),
+    ]
+    assert sequence == [
+        (attempt, "Trainee → correct-script answers", 0.3),
+        (attempt, "Noa → scripted Noa turns", 0.8),
     ]
 
 

@@ -146,6 +146,39 @@ def distribution_rows(points: list[tuple[dict, str, float | int | None]]) -> lis
     ]
 
 
+def role_reference_points(
+    attempts: list[dict],
+    semantic_by_attempt: dict[str, dict | None],
+) -> tuple[list[tuple[dict, str, float]], list[tuple[dict, str, float]]]:
+    coverage_points = []
+    sequence_points = []
+    role_labels = {
+        "user": "Trainee → correct-script answers",
+        "noa": "Noa → scripted Noa turns",
+    }
+    for attempt in attempts:
+        semantic = semantic_by_attempt.get(analysis_attempt_key(attempt))
+        if not semantic:
+            continue
+        for role, values in semantic["reference_trajectory"].items():
+            label = role_labels.get(role, role.title())
+            coverage = [
+                score
+                for score in values["reference_move_coverage"]
+                if score is not None
+            ]
+            if coverage:
+                coverage_points.append(
+                    (attempt, label, sum(coverage) / len(coverage))
+                )
+            sequence_similarity = values["exploratory_monotonic_alignment"].get(
+                "mean_similarity"
+            )
+            if sequence_similarity is not None:
+                sequence_points.append((attempt, label, sequence_similarity))
+    return coverage_points, sequence_points
+
+
 def render_distribution_chart(
     points: list[tuple[dict, str, float | int | None]], metric: str, unit: str
 ) -> None:
@@ -320,30 +353,29 @@ def render_alignment_and_complexity(
         "filter includes more than one language."
     )
 
-    coverage_points = []
-    for attempt in attempts:
-        semantic = semantic_by_attempt.get(analysis_attempt_key(attempt))
-        if not semantic:
-            continue
-        for role, values in semantic["reference_trajectory"].items():
-            coverage = [
-                score
-                for score in values["reference_move_coverage"]
-                if score is not None
-            ]
-            if coverage:
-                coverage_points.append(
-                    (
-                        attempt,
-                        "Trainee" if role == "user" else "Noa",
-                        sum(coverage) / len(coverage),
-                    )
-                )
-    st.markdown("Reference-move coverage")
+    coverage_points, sequence_points = role_reference_points(
+        attempts, semantic_by_attempt
+    )
+    st.markdown("Role-separated reference comparison")
+    st.caption(
+        "Trainee turns are compared with the five authored correct answers. "
+        "Noa's generated replies are compared with the six authored Noa turns; "
+        "the fixed observed opening is excluded so it cannot inflate similarity."
+    )
+    st.markdown("Reference-move coverage by speaker")
     render_measure_explanation("reference_coverage")
     if coverage_points:
         render_distribution_chart(
             coverage_points, "Reference-move coverage", "0–1"
+        )
+    else:
+        st.info("Run semantic analysis to populate this trend.")
+
+    st.markdown("Forward-constrained similarity by speaker")
+    render_measure_explanation("sequence_fidelity")
+    if sequence_points:
+        render_distribution_chart(
+            sequence_points, "Forward-constrained similarity", "mean cosine similarity"
         )
     else:
         st.info("Run semantic analysis to populate this trend.")
