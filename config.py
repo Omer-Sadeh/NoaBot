@@ -34,12 +34,12 @@ from pathlib import Path
 # Used for:
 # 1. closed script: recognizing user intent from options
 # 2. open script: Main conversation loop (generating Noa's responses)
-BASIC_CHAT_MODEL = "gpt-5-mini"
+BASIC_CHAT_MODEL = "gpt-5.4-mini"
 
 # Used for:
 # 1. open script: Checking if the user met criteria
 # 2. open script: Generating advice for the user
-ADVANCED_REASONING_MODEL = "gpt-5-mini"
+ADVANCED_REASONING_MODEL = "gpt-5.4-mini"
 
 # Used for cached semantic reference metrics on the Analysis screen.
 EMBEDDING_MODEL = "text-embedding-3-large"
